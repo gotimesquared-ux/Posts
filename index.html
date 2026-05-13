@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Feed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+    <style>
+        :root {
+            /* Pure Dark Theme */
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --border-color: #333333;
+            --muted-text: #aaaaaa;
+            --arrow-bg: rgba(0, 0, 0, 0.5);
+            --counter-bg: rgba(0, 0, 0, 0.7);
+        }
+
+        [data-theme="light"] {
+            /* Pure White Theme */
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --border-color: #cccccc;
+            --muted-text: #666666;
+            --arrow-bg: rgba(255, 255, 255, 0.7);
+            --counter-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            border-radius: 0; 
+        }
+
+        body {
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+            font-family: sans-serif;
+            min-height: 100vh;
+            margin: 0 10px;
+        }
+
+        /* Header Styles */
+        .header-wrapper {
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 10;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 20px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo img {
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-grow: 1;
+            justify-content: flex-end;
+        }
+
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+            max-width: 300px;
+            width: 100%;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 8px 36px 8px 16px;
+            border: 1px solid var(--border-color);
+            background-color: transparent; /* No background color */
+            color: var(--text-color);
+            border-radius: 20px; 
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-bar svg {
+            position: absolute;
+            right: 12px;
+            width: 18px;
+            height: 18px;
+            color: var(--muted-text);
+            pointer-events: none;
+        }
+
+        .user-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-toggle {
+            display: none;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+        }
+
+        /* Feed Controls */
+        .feed-controls {
+            max-width: 600px;
+            margin: 16px auto 0;
+            padding: 0 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button {
+            border: none;
+            background-color: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            padding: 6px;
+        }
+
+        .feed {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .post {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin: 0 20px;
+        }
+        
+        .post:last-child {
+            border-bottom: none;
+        }
+
+        .carousel {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            margin-bottom: 12px;         
+            background-color: #111;
+        }
+
+        [data-theme="light"] .carousel {
+            background-color: #f9f9f9;
+        }
+
+        .carousel-track {
+            display: flex;
+            /* Transition is handled purely by JS to prevent the rewind effect */
+        }
+
+        .carousel-track img {
+            width: 100%;
+            flex-shrink: 0;
+            object-fit: cover;           
+            max-height: 800px;
+            -webkit-user-drag: none; /* Prevents ghost dragging while swiping */
+            user-select: none;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%; 
+            transform: translateY(-50%);
+            background-color: var(--arrow-bg);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .carousel-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-color);
+        }
+
+        .carousel-btn.prev {
+            left: 8px;
+        }
+
+        .carousel-btn.next {
+            right: 8px;
+        }
+
+        /* Image Counter */
+        .carousel-counter {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background-color: var(--counter-bg);
+            color: var(--text-color);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .post-content {
+            padding: 0 4px;
+            margin-top: 12px;
+        }
+
+        .post-text {
+            white-space: pre-wrap; 
+            font-size: 15px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3; 
+            -webkit-box-orient: vertical;
+            overflow: hidden; 
+            margin-bottom: 4px;
+        }
+
+        .post-text.expanded {
+            -webkit-line-clamp: unset;
+        }
+
+        .read-more {
+            color: var(--muted-text);
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+            padding: 0;
+            margin-bottom: 12px;
+        }
+        
+        .read-more:hover {
+            text-decoration: underline;
+        }
+
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted-text);
+            font-size: 12px;
+            padding: 0 4px;
+        }
+
+        .material-symbols-outlined {
+            font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; 
+            }
+            .menu-toggle {
+                display: block; 
+            }
+            .search-bar {
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-wrapper">
+        <div class="container">
+            <header>
+                <div class="logo"><img width="55px" src="https://i.ibb.co/ccJh0Nq5/In-Shot-20260503-213549085.png" alt="Logo"></div>
+                
+                <ul class="nav-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Shop</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+                
+                <div class="header-controls">
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Search ID or text...">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                    <div class="user-icons">
+                        <span class="theme-toggle" id="themeBtn" title="Toggle Theme">
+                            <span class="material-symbols-outlined" id="themeIcon">light_mode</span>
+                        </span>
+                        <div class="menu-toggle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hamburger-icon" width="24" height="24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        </div>
+                    </div>
+                </div>
+            </header>
+        </div>
+    </div>
+
+    <div class="feed-controls">
+        <button id="sortBtn">
+            <span class="material-symbols-outlined">sort</span>
+            <span id="sortText">Latest</span>
+        </button>
+    </div>
+
+    <div id="feed" class="feed">
+    </div>
+
+    <script>
+        const IMG_URL = 'https://i.ibb.co/tTsTJypg/image-1777733170367.jpg';
+        
+        let posts = [
+            {
+                id: 288821,
+                images: [IMG_URL, IMG_URL, IMG_URL, IMG_URL],
+                text: `Quote of the day by Liam Neeson: 'It's interesting,
+the more successful you become the more people
+want to give you stuff for nothing.'
+
+Here is an extra line to test the expansion. It preserves EXACT formatting, including Capital Letters and
+New Lines exactly as typed using template literals.`,
+                timestamp: Date.now() - 500000000, 
+                timeDisplay: "5d"
+            },
+            {
+                id: 288822,
+                images: [IMG_URL],
+                text: `OFFICIAL: Ousmane Dembélé has been voted as Ligue 1
+PLAYER OF THE SEASON!
+
+Well deserved recognition.`,
+                timestamp: Date.now() - 400000000,
+                timeDisplay: "4d"
+            },
+            {
+                id: 288823,
+                images: [IMG_URL, IMG_URL],
+                text: `Just another post checking the timeline flow.
+No major news here, just standard formatted text.`,
+                timestamp: Date.now() - 300000000,
+                timeDisplay: "3d"
+            },
+            {
+                id: 288824,
+                images: [IMG_URL, IMG_URL, IMG_URL, IMG_URL, IMG_URL, IMG_URL, IMG_URL, IMG_URL],
+                text: `Breaking update.
+
+Line 1.      sjjqjs
+Line 2
+        Line 3
+Line 4
+
+You have to click to read the rest of this hidden text due to the line clamp limit applied.`,
+                timestamp: Date.now() - 200000000,
+                timeDisplay: "2d"
+            },
+            {
+                id: 288825,
+                images: [IMG_URL],
+                text: `Minimalist layout test.
+Checking the transparent backgrounds and strict border-radius constraints applied across the document.`,
+                timestamp: Date.now() - 86400000,
+                timeDisplay: "1d"
+            },
+            {
+                id: 288826,
+                images: [IMG_URL, IMG_URL, IMG_URL],
+                text: `The Most Recent Post.
+
+Everything is sorted perfectly.
+Search works by text and direct ID.
+Theme toggles purely dark to white.
+Swipe support and constant slider loops activated.`,
+                timestamp: Date.now(), 
+                timeDisplay: "1h"
+            }
+        ];
+
+        let currentSort = 'latest'; 
+        let carousels = {};
+
+        const feedContainer = document.getElementById('feed');
+        const searchInput = document.getElementById('searchInput');
+        const sortBtn = document.getElementById('sortBtn');
+        const sortText = document.getElementById('sortText');
+        const themeBtn = document.getElementById('themeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+
+        const prevSvg = `<svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>`;
+        const nextSvg = `<svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>`;
+
+        function renderPosts(data) {
+            feedContainer.innerHTML = '';
+            
+            Object.values(carousels).forEach(c => clearInterval(c.interval));
+            carousels = {};
+
+            if(data.length === 0) {
+                feedContainer.innerHTML = '<p style="text-align:center; color: var(--muted-text); margin-top: 20px;">No posts found.</p>';
+                return;
+            }
+
+            data.forEach(post => {
+                const postEl = document.createElement('div');
+                postEl.className = 'post';
+
+                let imagesHtml = '';
+                if (post.images.length === 1) {
+                    imagesHtml = `<img src="${post.images[0]}" alt="Post image">`;
+                } else {
+                    imagesHtml = post.images.map(src => `<img src="${src}" alt="Post image">`).join('');
+                }
+
+                // Added Swipe Gestures inside the Carousel Container
+                const carouselHtml = `
+                    <div class="carousel" id="carousel-${post.id}" 
+                         ontouchstart="handleTouchStart(event, ${post.id})" 
+                         ontouchmove="handleTouchMove(event, ${post.id})" 
+                         ontouchend="handleTouchEnd(event, ${post.id})">
+                        
+                        <div class="carousel-track" id="track-${post.id}">
+                            ${imagesHtml}
+                        </div>
+                        
+                        ${post.images.length > 1 ? `
+                            <button class="carousel-btn prev" onclick="manualMove(${post.id}, -1)">${prevSvg}</button>
+                            <button class="carousel-btn next" onclick="manualMove(${post.id}, 1)">${nextSvg}</button>
+                            <div class="carousel-counter" id="counter-${post.id}">1/${post.images.length}</div>
+                        ` : ''}
+                    </div>
+                `;
+
+                postEl.innerHTML = `
+                    ${carouselHtml}
+                    <div class="post-content">
+                        <div class="post-text" id="text-${post.id}">${post.text}</div>
+                        <button class="read-more" id="btn-${post.id}" onclick="toggleText(${post.id})" style="display: none;">See more</button>
+                    </div>
+                    <div class="post-footer">
+                        <span>${post.timeDisplay}</span>
+                        <button onclick="sharePost(${post.id})" title="Share">
+                            <span class="material-symbols-outlined">share</span>
+                        </button>
+                    </div>
+                `;
+                feedContainer.appendChild(postEl);
+
+                if (post.images.length > 1) {
+                    carousels[post.id] = {
+                        current: 0,
+                        count: post.images.length,
+                        isAnimating: false,
+                        touchStartX: 0,
+                        touchEndX: 0,
+                        interval: setInterval(() => moveCarousel(post.id, 1), 5000)
+                    };
+                }
+            });
+
+            // Calculates EXACTLY if text is longer than 3 lines. If so, shows the button.
+            setTimeout(() => {
+                data.forEach(post => {
+                    const textElement = document.getElementById(`text-${post.id}`);
+                    const btnElement = document.getElementById(`btn-${post.id}`);
+                    if (textElement && btnElement) {
+                        if (textElement.scrollHeight > textElement.clientHeight + 2) {
+                            btnElement.style.display = 'inline-block';
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        // --- TRUE INFINITE SLIDING CAROUSEL (No Rewind) ---
+        window.moveCarousel = function(id, direction) {
+            if (!carousels[id]) return;
+            const state = carousels[id];
+            
+            if (state.isAnimating || state.count <= 1) return;
+            state.isAnimating = true;
+
+            const track = document.getElementById(`track-${id}`);
+            const counterEl = document.getElementById(`counter-${id}`);
+
+            if (direction === 1) { // Forward
+                track.style.transition = 'transform 0.4s ease-in-out';
+                track.style.transform = 'translateX(-100%)';
+                
+                state.current = (state.current + 1) % state.count;
+                
+                setTimeout(() => {
+                    track.style.transition = 'none';
+                    track.appendChild(track.firstElementChild); // Pull first image and stick it to the end
+                    track.style.transform = 'translateX(0)';
+                    state.isAnimating = false;
+                }, 400);
+
+            } else { // Backward
+                track.style.transition = 'none';
+                track.prepend(track.lastElementChild); // Pull last image and stick it to the front
+                track.style.transform = 'translateX(-100%)';
+                
+                state.current = (state.current - 1 + state.count) % state.count;
+                
+                // Force Browser Reflow so it acknowledges the image moved before animating
+                void track.offsetWidth;
+                
+                track.style.transition = 'transform 0.4s ease-in-out';
+                track.style.transform = 'translateX(0)';
+                
+                setTimeout(() => {
+                    state.isAnimating = false;
+                }, 400);
+            }
+            
+            if (counterEl) {
+                counterEl.textContent = `${state.current + 1}/${state.count}`;
+            }
+        };
+
+        window.manualMove = function(id, direction) {
+            moveCarousel(id, direction);
+            clearInterval(carousels[id].interval);
+            carousels[id].interval = setInterval(() => moveCarousel(id, 1), 5000);
+        };
+
+        // --- SWIPE GESTURE LOGIC ---
+        window.handleTouchStart = function(e, id) {
+            if (!carousels[id]) return;
+            carousels[id].touchStartX = e.changedTouches[0].screenX;
+            carousels[id].touchEndX = e.changedTouches[0].screenX; 
+        };
+
+        window.handleTouchMove = function(e, id) {
+            if (!carousels[id]) return;
+            carousels[id].touchEndX = e.changedTouches[0].screenX;
+        };
+
+        window.handleTouchEnd = function(e, id) {
+            if (!carousels[id] || carousels[id].count <= 1) return;
+            const state = carousels[id];
+            const diff = state.touchStartX - state.touchEndX;
+            
+            // Swipe requires minimum 50px drag to avoid accidental taps
+            if (diff > 50) {
+                manualMove(id, 1);  // Swipe Left -> Next Image
+            } else if (diff < -50) {
+                manualMove(id, -1); // Swipe Right -> Prev Image
+            }
+        };
+
+        window.toggleText = function(id) {
+            const textElement = document.getElementById(`text-${id}`);
+            const btnElement = document.getElementById(`btn-${id}`);
+            
+            if (textElement.classList.contains('expanded')) {
+                textElement.classList.remove('expanded');
+                btnElement.textContent = 'See more';
+            } else {
+                textElement.classList.add('expanded');
+                btnElement.textContent = 'See less';
+            }
+        };
+
+        window.sharePost = function(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            const words = post.text.trim().split(/\s+/);
+            let snippet = words.slice(0, 50).join(' ');
+            if (words.length > 50) snippet += '...';
+
+            const base = window.location.origin + window.location.pathname;
+            const shareUrl = `${base}?postid=${id}`;
+            const shareText = `${snippet}\n\nRead more from link below:\n${shareUrl}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Check out this post!',
+                    text: shareText
+                }).catch(err => console.log('Share canceled', err));
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    });
+            }
+        };
+
+        function filterAndSortPosts() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            
+            let filtered = posts.filter(post => 
+                post.id.toString().includes(searchTerm) || 
+                post.text.toLowerCase().includes(searchTerm)
+            );
+
+            filtered.sort((a, b) => {
+                const aExactMatch = (a.id.toString() === searchTerm);
+                const bExactMatch = (b.id.toString() === searchTerm);
+                
+                if (aExactMatch && !bExactMatch) return -1;
+                if (!aExactMatch && bExactMatch) return 1;
+
+                if (currentSort === 'latest') {
+                    return b.timestamp - a.timestamp; 
+                } else {
+                    return a.timestamp - b.timestamp; 
+                }
+            });
+
+            renderPosts(filtered);
+        }
+
+        searchInput.addEventListener('input', filterAndSortPosts);
+
+        sortBtn.addEventListener('click', () => {
+            if (currentSort === 'latest') {
+                currentSort = 'oldest';
+                sortText.textContent = 'Oldest';
+            } else {
+                currentSort = 'latest';
+                sortText.textContent = 'Latest';
+            }
+            filterAndSortPosts();
+        });
+
+        themeBtn.addEventListener('click', () => {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = 'light_mode';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeIcon.textContent = 'dark_mode';
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const match = window.location.href.match(/postid\??=?(\d+)/i);
+            if (match && match[1]) {
+                searchInput.value = match[1];
+            }
+            filterAndSortPosts();
+        });
+
+    </script>
+</body>
+</html>
